@@ -51,3 +51,7 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: python3 -m unittest discover -s test -p test_quality_gate.py -v
+      - name: Verify shell recovery and retries
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unittest discover -s test -p test_shell_recovery.py -v
