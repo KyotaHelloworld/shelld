@@ -1,0 +1,103 @@
+{
+  "exceptions": [
+    {
+      "file": "init.sh",
+      "code": 2296,
+      "line_sha256": "6bfcdb0cbf284981f7b7ce13c6f797376ef5c23e2eb12a52ea8f4339fddca35d",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "common/ls_color/init.sh",
+      "code": 2296,
+      "line_sha256": "6bfcdb0cbf284981f7b7ce13c6f797376ef5c23e2eb12a52ea8f4339fddca35d",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "common/load_functions.sh",
+      "code": 2199,
+      "line_sha256": "9deede8120a64c508e9834be0dd49f7c9a07d64beddc55c64ea99bc63c136496",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "既存の配列条件を別課題で挙動確認して修正するまで"
+    },
+    {
+      "file": "common/load_functions.sh",
+      "code": 2199,
+      "line_sha256": "8d739ede1ddd87c018f105f8bf0725abb9f28168c4bf10b44294a88c8008bf7f",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "既存の配列条件を別課題で挙動確認して修正するまで"
+    },
+    {
+      "file": "common/input_method/init.sh",
+      "code": 2296,
+      "line_sha256": "6bfcdb0cbf284981f7b7ce13c6f797376ef5c23e2eb12a52ea8f4339fddca35d",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "common/init.sh",
+      "code": 2296,
+      "line_sha256": "0d99a8f239291f51bbe8529c91537db90fe62992271dd63b3cbd76b0e5ca5686",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "common/golang/init.sh",
+      "code": 2296,
+      "line_sha256": "0d99a8f239291f51bbe8529c91537db90fe62992271dd63b3cbd76b0e5ca5686",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "common/environment/init.sh",
+      "code": 2296,
+      "line_sha256": "6bfcdb0cbf284981f7b7ce13c6f797376ef5c23e2eb12a52ea8f4339fddca35d",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "common/aliases/init.sh",
+      "code": 2296,
+      "line_sha256": "6bfcdb0cbf284981f7b7ce13c6f797376ef5c23e2eb12a52ea8f4339fddca35d",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "bash/init.sh",
+      "code": 2296,
+      "line_sha256": "6bfcdb0cbf284981f7b7ce13c6f797376ef5c23e2eb12a52ea8f4339fddca35d",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    },
+    {
+      "file": "bash/history/init.sh",
+      "code": 2296,
+      "line_sha256": "6bfcdb0cbf284981f7b7ce13c6f797376ef5c23e2eb12a52ea8f4339fddca35d",
+      "owner": "shelld",
+      "tracking": "shelld-sg8",
+      "remove_when": "解析対象の構文を修正し、この診断が不要になった時",
+      "reason": "Bash/Zsh 共通の構文を Bash として解析する制限"
+    }
+  ]
+}
