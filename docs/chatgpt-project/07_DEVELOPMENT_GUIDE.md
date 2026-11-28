@@ -19,7 +19,7 @@ bd ready --json
 
 リポジトリのルートで `make verify` を実行すると、追跡済みと未無視の新規シェルファイルを対象に、Bash 用 ShellCheck の error と共通・Zsh 設定の `zsh -n` を確認する。Python 3、Git、Zsh、固定版 ShellCheck 0.11.0 が必要。ShellCheck は [公式リリース](https://github.com/koalaman/shellcheck/releases/tag/v0.11.0) から用意して PATH に置くか、`SHELLCHECK=/path/to/shellcheck make verify` で指定する。Zsh は `ZSH` で指定できる。必要なツールがない場合や版が異なる場合は失敗する。
 
-対象は `init.sh`、`common/`、`bash/`、`install/` の `.sh` を Bash として解析し、`init.sh`、`common/`、`zsh/` の `.sh` を Zsh で構文確認する。`test/` は fixture・デモとして対象外、`private/` は個人設定で対象外。既存診断は [例外一覧](../../scripts/shellcheck-baseline.json) にファイル・診断・行のハッシュと解除条件を固定し、追加や変更は検証を失敗させる。対象ファイル内の ShellCheck 診断抑制指示も許可しない。構文検査はシェル設定を読み込まず、適用もしない。
+対象は `init.sh`、`common/`、`bash/`、`install/` の `.sh` を Bash として解析し、`init.sh`、`common/`、`zsh/` の `.sh` を Zsh で構文確認する。`test/` は fixture・デモとして対象外、`private/` は個人設定で対象外。[例外一覧](../../scripts/shellcheck-baseline.json) は現在空。内容の変更は固定ハッシュとの不一致として検証を失敗させる。対象ファイル内の ShellCheck 診断抑制指示も許可しない。構文検査はシェル設定を読み込まず、適用もしない。
 
 文書だけの変更では相対リンクと差分を確認する。導入スクリプトを変えた場合の、端末を変更しない確認例:
 

@@ -11,7 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = '0.11.0'
-BASELINE_SHA256 = '812a0838ac9022338d64be09b87e1dbd62ab9bbeb9a39b6e72b1f13341c9e998'
+BASELINE_SHA256 = '584e697cce0eb005ea6f0037f5757f418c6cad912bcca8f486ed97c7cdfa7fe1'
 
 
 def run(args):
