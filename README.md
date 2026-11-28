@@ -5,7 +5,7 @@ macOS は標準 Zsh (`/bin/zsh`) のみを対象とし、追加のパッケー�
 
 ## 使い方
 
-リポジトリのルートで、使いたいシェルを選ぶ。
+リポジトリのルートで実行する。Linux では使いたいシェルを選ぶ。
 
 ```sh
 make apply-zsh
@@ -13,11 +13,17 @@ make apply-zsh
 make apply-bash
 ```
 
-どちらも現在のユーザーのログインシェルを切り替え、対応する `~/.zshrc` または `~/.bashrc` を設定する。`chsh` が認証を求める場合がある。変更を全ての端末へ反映するには、ログアウトして再ログインする。
+macOS では標準 Zsh (`/bin/zsh`) を対象にする。標準 Bash は以下の手順を起動するために使い、適用対象にはできない。実 Mac での動作は未検証。
+
+```sh
+bash install/change-shell.sh zsh && bash install/install.sh zsh
+```
+
+いずれの手順も現在のユーザーのログインシェルを切り替え、対応する `~/.zshrc` または `~/.bashrc` を設定する。`chsh` が認証を求める場合がある。変更を全ての端末へ反映するには、ログアウトして再ログインする。
 
 既存の rc は `~/.shelld-backup.XXXXXXXX/` に移動し、保存先をコマンド出力に表示する。同じ設定の再適用ではバックアップを増やさない。以前の設定へ戻す場合は、表示された保存先の内容を確認してから該当 rc を HOME へ戻す。
 
-ログインシェルだけを切り替える場合:
+ログインシェルだけを切り替える場合（macOS では Zsh のみ）:
 
 ```sh
 make change-shell-to-zsh
@@ -27,13 +33,7 @@ make change-shell-to-bash
 
 `install` は標準コマンドのまま使える。パッケージの導入には `paru -S <package>` を使う。以前の設定を読み込んだ端末に `install='paru -S'` が残っている場合は、新しいシェルを開くか `unalias install` で解除する。
 
-プロジェクトの構成・開発方法は [プロジェクト概要](docs/chatgpt-project/00_PROJECT_OVERVIEW.md) を参照。進行中の課題と検証記録は Beads で管理する（開始時は `bd prime` と `bd ready --json`）。macOS の標準 Zsh 対応を含みますが、Mac 実機での確認は未完了です。
-
-macOS では標準 Bash から実行できます。
-
-```sh
-bash install/change-shell.sh zsh && bash install/install.sh zsh
-```
+プロジェクトの構成・開発方法は [プロジェクト概要](docs/chatgpt-project/00_PROJECT_OVERVIEW.md) を参照。進行中の課題と検証記録は Beads で管理する（開始時は `bd prime` と `bd ready --json`）。
 
 macOS は `dscl` でログインシェルを確認し、標準 `/bin/zsh` を使います。Linux 専用の paru、systemctl、fcitx、LS_COLORS と scan は読み込みません。`ls` は標準の `-G` で色表示します。
 
@@ -45,15 +45,15 @@ cd shelld
 make help
 ```
 
-`make apply-*` は `getent` と `chsh` を使用する。対象シェルがなければ paru でインストールする。必要な paru がない場合や、インストールまたは `chsh` が失敗した場合はそこで停止し、rc は変更しない。
+Linux では `getent` と `chsh` を使用する。対象シェルがなければ paru でインストールする。必要な paru がない場合や、インストールまたは `chsh` が失敗した場合はそこで停止し、rc は変更しない。macOS では標準 Zsh を使用し、ログインシェルの確認に `dscl` を使う。
 
-リポジトリを移動すると生成済み rc の参照先は更新されない。移動先で `make apply-zsh` または `make apply-bash` を再実行する。
+リポジトリを移動すると生成済み rc の参照先は更新されない。移動先で上記の対象 OS とシェルに合う適用手順を再実行する。
 
 ## 失敗時の復旧
 
 | 状況 | 次の操作 |
 | --- | --- |
-| シェルの導入・切替が失敗 | 表示された paru / chsh のエラーを解消し、同じコマンドを再実行する。rc は未変更。 |
+| シェルの導入・切替が失敗 | 表示されたエラーを解消し、同じ手順を再実行する。rc は未変更。`chsh` の成功後に確認が失敗した場合、ログインシェルの状態を確認する。 |
 | ログインシェルの切替後、rc の設置が失敗 | 元の rc の自動復元を試みる。復元も失敗した場合は、エラーに表示された保存先に元の rc が残る。filesystem の問題を解消してから該当 rc を HOME へ戻し、導入を再実行する。ログインシェルは自動で元へ戻らない。 |
 | 設定の読み込みでシェルが使えない | 下のコマンドで rc を読まないシェルを開き、設定を修正する。 |
 | `goenv init failed` と表示される | 失敗した初期化の出力は適用されない。goenv を修復し、新しいシェルを開く。 |
