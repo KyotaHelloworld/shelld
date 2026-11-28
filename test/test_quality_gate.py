@@ -20,7 +20,7 @@ class QualityGateTests(unittest.TestCase):
         (self.root / 'scripts').mkdir()
         shutil.copy2(ROOT / 'Makefile', self.root / 'Makefile')
         shutil.copy2(ROOT / 'scripts/verify.py', self.root / 'scripts/verify.py')
-        (self.root / 'scripts/shellcheck-baseline.json').write_text('{"exceptions": []}\n')
+        self.write_baseline({'exceptions': []})
         self.env = os.environ.copy()
         self.env.update(HOME=str(self.root), LC_ALL='C', GIT_CONFIG_NOSYSTEM='1')
         self.git('init', '-q')
@@ -30,6 +30,16 @@ class QualityGateTests(unittest.TestCase):
         self.write('install/fixture.sh', '#!/bin/bash\nprintf "ok\\n"\n')
         self.write('zsh/fixture.sh', 'print -r -- "ok"\n')
         self.git('add', '.')
+
+    def write_baseline(self, baseline):
+        path = self.root / 'scripts/shellcheck-baseline.json'
+        path.write_text(json.dumps(baseline))
+        verifier = self.root / 'scripts/verify.py'
+        source = verifier.read_text()
+        lines = source.splitlines()
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines = [f"BASELINE_SHA256 = '{digest}'" if line.startswith('BASELINE_SHA256 = ') else line for line in lines]
+        verifier.write_text('\n'.join(lines) + '\n')
 
     def git(self, *args):
         subprocess.run(['git', *args], cwd=self.root, env=self.env,
@@ -79,14 +89,26 @@ class QualityGateTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('zsh', (result.stdout + result.stderr).lower())
 
+    def test_baseline_expansion_fails(self):
+        path = self.root / 'scripts/shellcheck-baseline.json'
+        line = 'if [[ -n "${arr[@]}" ]]; then :; fi'
+        self.write('bash/fixture.sh', '#!/bin/bash\n' + line + '\n')
+        entry = {'file': 'bash/fixture.sh', 'code': 2199,
+                 'line_sha256': hashlib.sha256(line.encode()).hexdigest(),
+                 'owner': 'fixture', 'tracking': 'fixture',
+                 'remove_when': 'fixed', 'reason': 'fixture'}
+        path.write_text(json.dumps({'exceptions': [entry]}))
+        result = self.verify()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('baseline changed', result.stderr)
+
     def test_baseline_matches_only_the_recorded_line_and_count(self):
         line = 'if [[ -n "${arr[@]}" ]]; then :; fi'
         entry = {'file': 'bash/fixture.sh', 'code': 2199,
                  'line_sha256': hashlib.sha256(line.encode()).hexdigest(),
                  'owner': 'fixture', 'tracking': 'fixture',
                  'remove_when': 'fixed', 'reason': 'fixture'}
-        (self.root / 'scripts/shellcheck-baseline.json').write_text(
-            json.dumps({'exceptions': [entry]}))
+        self.write_baseline({'exceptions': [entry]})
         self.write('bash/fixture.sh', '#!/bin/bash\n' + line + '\n')
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -10,6 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = '0.11.0'
+BASELINE_SHA256 = 'cec5648b6a0b4981406413d1e6ac7fea04789c7a7d4758c3d5b88ca82f9629ad'
 
 
 def run(args):
@@ -27,7 +28,10 @@ def main():
         zsh_files = [p for p in shell_files if p == 'init.sh' or p.startswith(('common/', 'zsh/'))]
         if not bash_files or not zsh_files:
             raise ValueError('shell source selection is empty')
-        baseline = json.loads((ROOT / 'scripts/shellcheck-baseline.json').read_text())
+        baseline_bytes = (ROOT / 'scripts/shellcheck-baseline.json').read_bytes()
+        if hashlib.sha256(baseline_bytes).hexdigest() != BASELINE_SHA256:
+            raise ValueError('ShellCheck baseline changed; review and update the pinned digest')
+        baseline = json.loads(baseline_bytes)
         entries = baseline['exceptions']
         expected = collections.Counter()
         for entry in entries:
