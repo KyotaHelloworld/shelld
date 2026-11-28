@@ -65,6 +65,12 @@ class QualityGateTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('SC107', result.stdout + result.stderr)
 
+    def test_inline_suppression_fails(self):
+        self.write('bash/fixture.sh', '#!/bin/bash\n# shellcheck disable=SC2199\nif [[ -n "${arr[@]}" ]]; then :; fi\n')
+        result = self.verify()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('inline ShellCheck suppression', result.stderr)
+
     def test_missing_shellcheck_fails(self):
         result = self.verify(SHELLCHECK=str(self.root / 'missing-shellcheck'))
         self.assertNotEqual(result.returncode, 0)

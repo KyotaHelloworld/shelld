@@ -4,6 +4,7 @@ import collections
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -40,6 +41,10 @@ def main():
             if entry['file'] not in bash_files or not isinstance(entry['code'], int):
                 raise ValueError('baseline entry outside Bash scope')
             expected[(entry['file'], entry['code'], entry['line_sha256'])] += 1
+        for path in bash_files:
+            for number, line in enumerate((ROOT / path).read_text().splitlines(), 1):
+                if re.search(r'#\s*shellcheck\s+.*\bdisable\s*=', line):
+                    raise ValueError(f'{path}:{number}: inline ShellCheck suppression is not allowed')
         shellcheck = os.environ.get('SHELLCHECK', 'shellcheck')
         version = run([shellcheck, '--version'])
         if version.returncode or f'version: {VERSION}' not in version.stdout.splitlines():
