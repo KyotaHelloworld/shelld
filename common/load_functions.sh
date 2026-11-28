@@ -40,11 +40,17 @@ function load_dir_files() {
         echo "Error: Directory '$dir' does not exist." >&2
         return 1
     fi
+    local excluded exclude_file
     for file in "$dir"/*.sh; do
         [ -f "$file" ] || continue
-        if [[ ! " ${exclude_files[@]} " =~ " ${file##*/} " ]]; then
-            source "$file"
-        fi
+        excluded=false
+        for exclude_file in "${exclude_files[@]}"; do
+            if [ "$exclude_file" = "${file##*/}" ]; then
+                excluded=true
+                break
+            fi
+        done
+        [ "$excluded" = true ] || source "$file"
     done
 }
 
@@ -85,14 +91,20 @@ function load_dirs_init() {
         return 1
     fi
 
+    local excluded exclude_dir
     for subdir in "$dir"/*; do
         [ -d "$subdir" ] || continue
         if [ -d "$subdir" ]; then
             local init_sh_file="$subdir/init.sh"
             if [ -f "$init_sh_file" ]; then
-                if [[ ! " ${exclude_dirs[@]} " =~ " ${subdir##*/} " ]]; then
-                    source "$init_sh_file"
-                fi
+                excluded=false
+                for exclude_dir in "${exclude_dirs[@]}"; do
+                    if [ "$exclude_dir" = "${subdir##*/}" ]; then
+                        excluded=true
+                        break
+                    fi
+                done
+                [ "$excluded" = true ] || source "$init_sh_file"
             fi
         fi
     done
