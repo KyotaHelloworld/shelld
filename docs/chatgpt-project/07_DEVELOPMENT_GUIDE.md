@@ -21,7 +21,7 @@ bd ready --json
 
 GitHub の通常 PR では `Shell quality` job が `ubuntu-24.04` 上で同じ `make verify` と正常・違反・依存欠落の隔離 fixture を実行する。ShellCheck は公式 0.11.0 の配布物を SHA-256 で検証し、Zsh は Ubuntu 24.04 の固定版 5.9-6ubuntu2 package の SHA-256 を検証し、一時領域へ展開する。job は読取権限だけで秘密情報を使わない。PR の Checks または Actions の該当 run で PR head、検証された merge commit と結果を確認する。branch 保護の必須チェック設定は別途管理する。
 
-同じ job で下記の `test_shell_recovery.py` も固定 Zsh を使って実行する。失敗・復旧・再試行を一時 HOME と mock で確認する。
+同じ job で `python3 -m unittest discover -s test -p 'test_*.py' -v` を実行する。品質、復旧・再試行、goenv 更新、source パス、関数読込の合成テストを含み、Zsh を使うテストは上記の固定版を使う。
 
 対象は `init.sh`、`common/`、`bash/`、`install/` の `.sh` を Bash として解析し、`init.sh`、`common/`、`zsh/` の `.sh` を Zsh で構文確認する。`test/` は fixture・デモとして対象外、`private/` は個人設定で対象外。[例外一覧](../../scripts/shellcheck-baseline.json) は現在空。内容の変更は固定ハッシュとの不一致として検証を失敗させる。対象ファイル内の ShellCheck 診断抑制指示も許可しない。構文検査はシェル設定を読み込まず、適用もしない。
 
@@ -36,13 +36,17 @@ bash install/change-shell.sh --help
 git diff --check
 ```
 
-導入・復旧、goenv 初期化と更新の回帰確認は、リポジトリのルートから個別に実行できる。Python 3 の標準ライブラリ、`/usr/bin/bash`、`/usr/bin/zsh` と、`/usr/bin` の基本コマンド（`dirname`、`cat`、`ln`、`mktemp`、`cmp`、`rm`、`uname`、`mv`、`tail`）が必要。回復テストの Zsh は `ZSH=/absolute/path/to/zsh` で変更でき、指定した実行ファイルが使えない場合は失敗する。
+合成テストはリポジトリのルートから個別にも実行できる。Python 3 の標準ライブラリ、`/usr/bin/bash`、`/usr/bin/zsh` と、`/usr/bin` の基本コマンド（`dirname`、`cat`、`ln`、`mktemp`、`cmp`、`rm`、`uname`、`mv`、`tail`）が必要。回復・source パス・関数読込テストの Zsh は `ZSH=/absolute/path/to/zsh` で変更でき、指定した実行ファイルが使えない場合は失敗する。品質テストには上記の ShellCheck と Git も必要。
+
+展開した Zsh の module が標準位置にない場合は、source パス・関数読込テストに `ZSH_MODULE_DIR=/absolute/path/to/zsh/modules` も指定する。CI は固定 package 内の module を指定する。
 
 各テストは一時 HOME と専用 PATH を作り、アカウント・package manager 操作や `git`、`goenv` などを mock に置き換える。実 HOME、実アカウント、実 package manager、ネットワークは使わない。
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p test_shell_recovery.py -v
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p test_goenv_update.py -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p test_init_source_location.py -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p test_load_functions.py -v
 ```
 
 実行挙動を変更した時は [既存監査](../audits/20260925-01-shell-switch/report.md) の方法を参考に、変更経路へ絞って確認する。シェル切替はコマンドをモックし、rc・起動・履歴は一時 HOME に隔離する。デモ群を一括実行して回帰テストの代わりにしない。

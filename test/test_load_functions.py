@@ -1,4 +1,5 @@
 """Exercise shared loaders in real shells using only disposable files."""
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -6,22 +7,26 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+ZSH = Path(os.environ.get('ZSH', '/usr/bin/zsh'))
 
 
 class LoadFunctionsTests(unittest.TestCase):
     def setUp(self):
+        if not ZSH.is_absolute() or not ZSH.is_file() or not os.access(ZSH, os.X_OK):
+            raise RuntimeError(f'ZSH must be an executable absolute path: {ZSH}')
         self.tmp = tempfile.TemporaryDirectory(prefix='shelld-load-')
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
         self.home = self.base / 'home'
         self.home.mkdir()
-        self.env = {'HOME': str(self.home), 'PATH': '/usr/bin', 'LANG': 'C'}
+        self.env = {'HOME': str(self.home), 'PATH': '/usr/bin', 'LANG': 'C',
+                    'SHELLD_ZSH_MODULE_DIR': os.environ.get('ZSH_MODULE_DIR', '')}
 
     def run_loader(self, shell, function, directory, *excludes):
         flags = ['--noprofile', '--norc'] if shell == 'bash' else ['-f']
         result = subprocess.run(
-            ['/usr/bin/' + shell, *flags, '-c',
-             'source "$1"; function_name=$2; shift 2; "$function_name" "$@"',
+            [str(ZSH) if shell == 'zsh' else '/usr/bin/bash', *flags, '-c',
+             'if [ -n "${ZSH_VERSION-}" ] && [ -n "${SHELLD_ZSH_MODULE_DIR-}" ]; then module_path=("$SHELLD_ZSH_MODULE_DIR"); fi; source "$1"; function_name=$2; shift 2; "$function_name" "$@"',
              'fixture', str(ROOT / 'common/load_functions.sh'), function,
              str(directory), *excludes],
             env=self.env, text=True, capture_output=True, timeout=10)
