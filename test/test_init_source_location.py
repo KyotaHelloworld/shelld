@@ -6,6 +6,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+ZSH = Path(os.environ.get('ZSH', '/usr/bin/zsh'))
 TARGETS = (
     'init.sh', 'common/init.sh', 'common/ls_color/init.sh',
     'common/input_method/init.sh', 'common/golang/init.sh',
@@ -16,6 +17,8 @@ TARGETS = (
 
 class InitSourceLocationTests(unittest.TestCase):
     def test_nested_source_resolves_each_init_directory(self):
+        if not ZSH.is_absolute() or not ZSH.is_file() or not os.access(ZSH, os.X_OK):
+            raise RuntimeError(f'ZSH must be an executable absolute path: {ZSH}')
         for shell in ('bash', 'zsh'):
             for target in TARGETS:
                 for relative in (False, True):
@@ -46,6 +49,9 @@ class InitSourceLocationTests(unittest.TestCase):
             source_path = os.path.relpath(init, work) if relative else str(init)
             expected_dir = os.path.dirname(source_path)
             setup = '''
+                if [ -n "${ZSH_VERSION-}" ] && [ -n "${SHELLD_ZSH_MODULE_DIR-}" ]; then
+                    module_path=("$SHELLD_ZSH_MODULE_DIR")
+                fi
                 dirname() { printf '%s\\n' "${1%/*}"; }
                 uname() { printf '%s\\n' Linux; }
                 load_dir_files() { printf 'dir=%s\\n' "$1"; }
@@ -54,10 +60,11 @@ class InitSourceLocationTests(unittest.TestCase):
                 TEST_SOURCE_DIR=$3
                 source "$1" "$2"
             '''
-            command = [shell, '--noprofile', '--norc'] if shell == 'bash' else [shell, '-f']
+            command = ['/usr/bin/bash', '--noprofile', '--norc'] if shell == 'bash' else [str(ZSH), '-f']
             result = subprocess.run(
                 [*command, '-c', setup, shell, str(wrapper), source_path, expected_dir],
-                cwd=work, env={'HOME': str(base), 'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'},
+                cwd=work, env={'HOME': str(base), 'PATH': '/usr/bin:/bin', 'LC_ALL': 'C',
+                               'SHELLD_ZSH_MODULE_DIR': os.environ.get('ZSH_MODULE_DIR', '')},
                 text=True, capture_output=True, check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)

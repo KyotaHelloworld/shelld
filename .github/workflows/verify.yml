@@ -44,14 +44,10 @@ jobs:
           zsh_bin="$tools_dir/zsh/bin/zsh"
           "$shellcheck_bin" --version
           "$zsh_bin" --version
-          printf 'SHELLCHECK=%s\nZSH=%s\n' "$shellcheck_bin" "$zsh_bin" >> "$GITHUB_ENV"
+          printf 'SHELLCHECK=%s\nZSH=%s\nZSH_MODULE_DIR=%s\n' "$shellcheck_bin" "$zsh_bin" "$tools_dir/zsh/usr/lib/x86_64-linux-gnu/zsh/5.9" >> "$GITHUB_ENV"
       - name: Verify shell sources
         run: make verify
-      - name: Verify positive and negative fixtures
+      - name: Verify synthetic regression tests
         env:
           PYTHONDONTWRITEBYTECODE: '1'
-        run: python3 -m unittest discover -s test -p test_quality_gate.py -v
-      - name: Verify shell recovery and retries
-        env:
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: python3 -m unittest discover -s test -p test_shell_recovery.py -v
+        run: python3 -m unittest discover -s test -p 'test_*.py' -v
