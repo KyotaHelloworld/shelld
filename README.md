@@ -23,6 +23,51 @@ bash install/change-shell.sh zsh && bash install/install.sh zsh
 
 既存の rc は `~/.shelld-backup.XXXXXXXX/` に移動し、保存先をコマンド出力に表示する。同じ設定の再適用ではバックアップを増やさない。以前の設定へ戻す場合は、表示された保存先の内容を確認してから該当 rc を HOME へ戻す。
 
+### Linux で適用前後を確認
+
+適用前と、新しいログインセッションを開いた後に、それぞれ次の読み取りコマンドを実行する。
+
+```sh
+getent passwd "$(id -un)" | cut -d: -f7
+ps -p "$$" -o comm=
+```
+
+1 行目はアカウントに設定されたログインシェル、2 行目は今の対話シェルのプロセス名。`getent` の結果が空ならログインシェルを確認できていない。
+
+適用前の例:
+
+```text
+/usr/bin/bash
+bash
+```
+
+Zsh への変更後、新しいログインセッションでの例:
+
+```text
+/usr/bin/zsh
+zsh
+```
+
+実際のパスは環境によって異なる。設定を切り替えた直後の古い端末では、1 行目が Zsh でも 2 行目は Bash のままの場合がある。
+
+既存の `.zshrc` がある場合の成功出力例（隔離 fixture のパスと退避名）:
+
+```text
+Login shell changed to zsh (/fixture/bin/zsh). Log out and back in to use it everywhere.
+Previous rc saved at /fixture/home with spaces/.shelld-backup.iwM0SU7c/.zshrc
+Installed /fixture/home with spaces/.zshrc. Open a new zsh session to load it.
+```
+
+実際のパスや退避名は環境ごとに異なる。既にログインシェルが Zsh の場合や同一設定の再適用では、別のメッセージが表示される。これらの出力や設定値だけでは設定の読み込み成功は確認できない。
+
+切替失敗の例（隔離 fixture）:
+
+```text
+Error: chsh could not select /fixture/bin/bash. Check that it is listed in /etc/shells.
+```
+
+エラー時は [失敗時の復旧](#失敗時の復旧) を参照する。退避済み rc の復元が失敗した場合は、エラーに表示された保存先を確認する。
+
 ログインシェルだけを切り替える場合（macOS では Zsh のみ）:
 
 ```sh
