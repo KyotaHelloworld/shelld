@@ -19,6 +19,8 @@ bd ready --json
 
 リポジトリのルートで `make verify` を実行すると、追跡済みと未無視の新規シェルファイルを対象に、Bash 用 ShellCheck の error と共通・Zsh 設定の `zsh -n` を確認する。Python 3、Git、Zsh、固定版 ShellCheck 0.11.0 が必要。ShellCheck は [公式リリース](https://github.com/koalaman/shellcheck/releases/tag/v0.11.0) から用意して PATH に置くか、`SHELLCHECK=/path/to/shellcheck make verify` で指定する。Zsh は `ZSH` で指定できる。必要なツールがない場合や版が異なる場合は失敗する。
 
+GitHub の通常 PR では `Shell quality` job が `ubuntu-24.04` 上で同じ `make verify` と正常・違反・依存欠落の隔離 fixture を実行する。ShellCheck は公式 0.11.0 の配布物を SHA-256 で検証し、Zsh は Ubuntu 24.04 の固定版 5.9-6ubuntu2 package の SHA-256 を検証し、一時領域へ展開する。job は読取権限だけで秘密情報を使わない。PR の Checks または Actions の該当 run で PR head、検証された merge commit と結果を確認する。branch 保護の必須チェック設定は別途管理する。
+
 対象は `init.sh`、`common/`、`bash/`、`install/` の `.sh` を Bash として解析し、`init.sh`、`common/`、`zsh/` の `.sh` を Zsh で構文確認する。`test/` は fixture・デモとして対象外、`private/` は個人設定で対象外。[例外一覧](../../scripts/shellcheck-baseline.json) は現在空。内容の変更は固定ハッシュとの不一致として検証を失敗させる。対象ファイル内の ShellCheck 診断抑制指示も許可しない。構文検査はシェル設定を読み込まず、適用もしない。
 
 文書だけの変更では相対リンクと差分を確認する。導入スクリプトを変えた場合の、端末を変更しない確認例:
