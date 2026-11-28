@@ -21,6 +21,8 @@ bd ready --json
 
 GitHub の通常 PR では `Shell quality` job が `ubuntu-24.04` 上で同じ `make verify` と正常・違反・依存欠落の隔離 fixture を実行する。ShellCheck は公式 0.11.0 の配布物を SHA-256 で検証し、Zsh は Ubuntu 24.04 の固定版 5.9-6ubuntu2 package の SHA-256 を検証し、一時領域へ展開する。job は読取権限だけで秘密情報を使わない。PR の Checks または Actions の該当 run で PR head、検証された merge commit と結果を確認する。branch 保護の必須チェック設定は別途管理する。
 
+同じ job で下記の `test_shell_recovery.py` も固定 Zsh を使って実行する。失敗・復旧・再試行を一時 HOME と mock で確認する。
+
 対象は `init.sh`、`common/`、`bash/`、`install/` の `.sh` を Bash として解析し、`init.sh`、`common/`、`zsh/` の `.sh` を Zsh で構文確認する。`test/` は fixture・デモとして対象外、`private/` は個人設定で対象外。[例外一覧](../../scripts/shellcheck-baseline.json) は現在空。内容の変更は固定ハッシュとの不一致として検証を失敗させる。対象ファイル内の ShellCheck 診断抑制指示も許可しない。構文検査はシェル設定を読み込まず、適用もしない。
 
 文書だけの変更では相対リンクと差分を確認する。導入スクリプトを変えた場合の、端末を変更しない確認例:
@@ -34,7 +36,7 @@ bash install/change-shell.sh --help
 git diff --check
 ```
 
-導入・復旧、goenv 初期化と更新の回帰確認は、リポジトリのルートから個別に実行できる。Python 3 の標準ライブラリ、`/usr/bin/bash`、`/usr/bin/zsh` と、`/usr/bin` の基本コマンド（`dirname`、`cat`、`ln`、`mktemp`、`cmp`、`rm`、`uname`、`mv`、`tail`）が必要。
+導入・復旧、goenv 初期化と更新の回帰確認は、リポジトリのルートから個別に実行できる。Python 3 の標準ライブラリ、`/usr/bin/bash`、`/usr/bin/zsh` と、`/usr/bin` の基本コマンド（`dirname`、`cat`、`ln`、`mktemp`、`cmp`、`rm`、`uname`、`mv`、`tail`）が必要。回復テストの Zsh は `ZSH=/absolute/path/to/zsh` で変更でき、指定した実行ファイルが使えない場合は失敗する。
 
 各テストは一時 HOME と専用 PATH を作り、アカウント・package manager 操作や `git`、`goenv` などを mock に置き換える。実 HOME、実アカウント、実 package manager、ネットワークは使わない。
 

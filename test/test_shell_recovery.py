@@ -6,10 +6,13 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+ZSH = Path(os.environ.get('ZSH', '/usr/bin/zsh'))
 
 
 class RecoveryTests(unittest.TestCase):
     def setUp(self):
+        if not ZSH.is_absolute() or not ZSH.is_file() or not os.access(ZSH, os.X_OK):
+            raise RuntimeError(f'ZSH must be an executable absolute path: {ZSH}')
         self.tmp = tempfile.TemporaryDirectory(prefix='shelld-recovery-')
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
@@ -19,6 +22,7 @@ class RecoveryTests(unittest.TestCase):
         self.bin.mkdir()
         self.env = {'HOME': str(self.home), 'PATH': str(self.bin),
                     'LANG': 'C', 'MOCK_BIN': str(self.bin),
+                    'MOCK_ZSH': str(ZSH),
                     'MOCK_STATE': str(self.base / 'account')}
         Path(self.env['MOCK_STATE']).write_text('/usr/bin/bash\n')
         for name in ('dirname', 'cat', 'ln', 'mktemp', 'cmp', 'rm', 'uname'):
@@ -41,7 +45,7 @@ class RecoveryTests(unittest.TestCase):
 
     def test_package_progress_does_not_contaminate_shell_path(self):
         self.account_mocks()
-        self.mock('paru', 'printf "install progress\\n"; ln -s /usr/bin/zsh "$MOCK_BIN/zsh"')
+        self.mock('paru', 'printf "install progress\\n"; ln -s "$MOCK_ZSH" "$MOCK_BIN/zsh"')
         result = self.run_script('install/change-shell.sh', 'zsh')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(Path(self.env['MOCK_STATE']).read_text(), str(self.bin / 'zsh') + '\n')
@@ -53,12 +57,12 @@ class RecoveryTests(unittest.TestCase):
         result = self.run_script('install/change-shell.sh', 'zsh')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(Path(self.env['MOCK_STATE']).read_text(), '/usr/bin/bash\n')
-        self.mock('paru', 'ln -s /usr/bin/zsh "$MOCK_BIN/zsh"')
+        self.mock('paru', 'ln -s "$MOCK_ZSH" "$MOCK_BIN/zsh"')
         self.assertEqual(self.run_script('install/change-shell.sh', 'zsh').returncode, 0)
 
     def test_chsh_failure_keeps_account_then_retry_succeeds(self):
         self.account_mocks()
-        (self.bin / 'zsh').symlink_to('/usr/bin/zsh')
+        (self.bin / 'zsh').symlink_to(ZSH)
         self.mock('chsh', 'exit 23')
         result = self.run_script('install/change-shell.sh', 'zsh')
         self.assertNotEqual(result.returncode, 0)
@@ -99,7 +103,8 @@ class RecoveryTests(unittest.TestCase):
             for success in (False, True):
                 with self.subTest(shell=shell, success=success):
                     self.mock('goenv', 'printf "export SHELLD_PARTIAL=executed\\n"; exit ' + ('0' if success else '17'))
-                    result = subprocess.run(['/usr/bin/' + shell, *flags, '-c',
+                    executable = str(ZSH) if shell == 'zsh' else '/usr/bin/bash'
+                    result = subprocess.run([executable, *flags, '-c',
                                              'source "$1"; printf "partial=%s\\n" "${SHELLD_PARTIAL-unset}"',
                                              'fixture', str(ROOT / 'common/golang/golang.sh')],
                                             env=self.env, text=True, capture_output=True, timeout=10)
