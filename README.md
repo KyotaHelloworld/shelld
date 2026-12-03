@@ -1,5 +1,7 @@
 # shelld
 
+[ドキュメント一覧](docs/README.md)
+
 Bash と Zsh のシェル設定。Linux では未インストールのシェルを paru で導入する。
 macOS は標準 Zsh (`/bin/zsh`) のみを対象とし、追加のパッケージマネージャーは使用しない。
 
